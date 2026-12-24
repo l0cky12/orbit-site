@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f3efe6;
+  --bg-elev: #faf7f1;
+  --ink: #161410;
+  --ink-soft: #5c564c;
+  --ink-faint: #5a5348;
+  --line: rgba(22, 20, 16, 0.1);
+  --glass: rgba(255, 252, 246, 0.62);
+  --glass-strong: rgba(255, 252, 246, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 24px 80px rgba(48, 36, 16, 0.1);
+  --accent: #0f6f78;
+  --accent-2: #c9842a;
+  --accent-ink: #f7f3ea;
+  --ring: rgba(15, 111, 120, 0.28);
+  --code-bg: #1b1914;
+  --code-ink: #f3efe6;
+  --danger: #b42318;
+  --ok: #1f7a4d;
+}
+
+.dark {
+  --bg: #07090d;
+  --bg-elev: #0d1118;
+  --ink: #eef3f8;
+  --ink-soft: #9aa8b8;
+  --ink-faint: #6d7b8c;
+  --line: rgba(238, 243, 248, 0.1);
+  --glass: rgba(16, 22, 32, 0.55);
+  --glass-strong: rgba(18, 25, 36, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+  --accent: #7dd3fc;
+  --accent-2: #e8c27a;
+  --accent-ink: #071018;
+  --ring: rgba(125, 211, 252, 0.28);
+  --code-bg: #0a0e14;
+  --code-ink: #d7e3ef;
+  --danger: #ff8a80;
+  --ok: #6ee7b7;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elev: var(--bg-elev);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-glass-border: var(--glass-border);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-ink: var(--accent-ink);
+  --color-code-bg: var(--code-bg);
+  --color-code-ink: var(--code-ink);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  min-height: 100%;
+  overflow-x: clip;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.site-grid {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 55%),
+    radial-gradient(ellipse 40% 30% at 90% 10%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 50%),
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: auto, auto, 72px 72px, 72px 72px;
+  background-position: center, center, center, center;
+}
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(22px) saturate(1.35);
+}
+
+.glass-strong {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(28px) saturate(1.4);
+}
+
+.display {
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.prose-orbit {
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+.prose-orbit h2 {
+  color: var(--ink);
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  font-size: 1.85rem;
+  line-height: 1.2;
+  margin: 2.4rem 0 0.8rem;
+}
+
+.prose-orbit h3 {
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 1.8rem 0 0.55rem;
+}
+
+.prose-orbit p,
+.prose-orbit ul,
+.prose-orbit ol {
+  margin: 0.85rem 0;
+}
+
+.prose-orbit ul,
+.prose-orbit ol {
+  padding-left: 1.2rem;
+}
+
+.prose-orbit ul {
+  list-style: disc;
+}
+
+.prose-orbit ol {
+  list-style: decimal;
+}
+
+.prose-orbit li {
+  margin: 0.35rem 0;
+}
+
+.prose-orbit a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-orbit strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.prose-orbit code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.88em;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: 0.08rem 0.35rem;
+}
+
+.orbit-ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 999px;
+  animation: spin 28s linear infinite;
+}
+
+.orbit-ring:nth-child(2) {
+  inset: 12%;
+  animation-duration: 20s;
+  animation-direction: reverse;
+  border-color: color-mix(in srgb, var(--accent-2) 40%, transparent);
+}
+
+.orbit-ring:nth-child(3) {
+  inset: 26%;
+  animation-duration: 14s;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .orbit-ring {
+    animation: none;
+  }
+}
