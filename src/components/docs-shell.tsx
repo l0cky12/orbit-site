@@ -8,29 +8,24 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[220px_minmax(0,1fr)]">
-      <aside className="lg:sticky lg:top-24 lg:self-start">
-        <p className="mb-4 text-[11px] uppercase tracking-[0.18em] text-ink-faint">Documentation</p>
-        <nav className="space-y-6">
+    <div className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14 lg:py-14">
+      <aside className="lg:sticky lg:top-28 lg:self-start">
+        <nav aria-label="Documentation" className="flex flex-wrap gap-2 lg:flex-col lg:gap-7">
           {docsNav.map((group) => (
-            <div key={group.title}>
-              <p className="mb-2 text-xs font-medium text-ink">{group.title}</p>
-              <ul className="space-y-1">
-                {group.items.map((item) => {
-                  const active = pathname === item.href;
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        className={`block rounded-xl px-3 py-2 text-sm transition ${
-                          active ? "bg-glass-strong text-ink" : "text-ink-soft hover:bg-glass hover:text-ink"
-                        }`}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  );
-                })}
+            <div key={group.title} className="contents lg:block">
+              <p className="mb-2 hidden px-3 text-xs font-medium text-ink-faint lg:block">{group.title}</p>
+              <ul className="contents lg:block lg:space-y-1">
+                {group.items.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={pathname === item.href ? "page" : undefined}
+                      className="block rounded-full border border-line px-3.5 py-1.5 text-sm text-ink-soft transition hover:bg-glass hover:text-ink aria-[current=page]:border-accent/40 aria-[current=page]:bg-glass-strong aria-[current=page]:text-ink lg:rounded-xl lg:border-transparent lg:px-3 lg:py-2"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
           ))}

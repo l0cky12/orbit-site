@@ -1,9 +1,8 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/metadata";
+import { docsNav } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/docs", "/docs/install", "/docs/architecture", "/docs/skills", "/docs/security"];
-  return routes.map((route) => ({
-    url: `https://orbit-site.vercel.app${route}`,
-    lastModified: new Date("2026-12-24"),
-  }));
+  const docs = docsNav.flatMap((group) => group.items.map((item) => item.href));
+  return ["/", ...docs].map((path) => ({ url: `${siteUrl}${path}` }));
 }

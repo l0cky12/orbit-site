@@ -1,80 +1,78 @@
-import type { Metadata } from "next";
 import { CodeBlock } from "@/components/code-block";
+import { DocsHeader } from "@/components/docs-header";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Skills & memory",
-  description: "How Orbit stores durable memory and loads reusable skills for local agents.",
-};
+export const metadata = pageMetadata({
+  path: "/docs/skills",
+  title: "Skills and memory",
+  description: "How Orbit saves facts as memory, how a Bot loads a skill, and how to write a SKILL.md file.",
+});
 
 export default function SkillsPage() {
   return (
-    <div>
-      <p className="text-[12px] uppercase tracking-[0.2em] text-accent">Concepts</p>
-      <h1 className="display mt-3 text-4xl tracking-tight">Skills & memory</h1>
-      <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">
-        Memory is what a Bot should keep. A skill is a workflow it can load again. Both live with <code>agentd</code>,
-        not in a hosted prompt library.
-      </p>
+    <>
+      <DocsHeader eyebrow="Concepts" title="Skills and memory">
+        A memory is a fact that every session gets. A skill is a workflow that a Bot loads when a task needs it.{" "}
+        <code>agentd</code> keeps both on your computer.
+      </DocsHeader>
 
-      <div className="prose-orbit mt-8">
-        <h2>Durable memory</h2>
+      <div className="prose-orbit mt-10">
+        <h2 id="memory">Memory</h2>
         <p>
-          When a Bot learns a fact worth keeping — a preferred editor, a project path, a standing constraint — it asks
-          to save a memory. The approval card shows the exact text. After you allow it, later sessions can recall that
-          fact even if the original chat is gone.
+          When a Bot wants to keep a fact, such as your preferred editor, it asks to save it. The approval card shows the
+          exact text. After you allow it, every session starts with that fact. A fact has up to 500 characters.
         </p>
+        <p>You can list the saved facts and delete one from a terminal.</p>
+        <CodeBlock>{`agentctl memory list
+agentctl memory remove <id>`}</CodeBlock>
+
+        <h2 id="skills">Skills</h2>
+        <p>
+          A skill is a folder in <code>~/.agentd/skills</code> with a <code>SKILL.md</code> file. The folder name is the
+          slug of the skill. It uses lowercase letters, digits, and single hyphens.
+        </p>
+        <CodeBlock label="~/.agentd/skills/weekly-report/SKILL.md">{`---
+name: Weekly report
+description: Use to write the Friday report from the work of the week.
+---
+
+1. Read \`notes/week.md\`.
+2. Write three sections: done, next, and blocked.`}</CodeBlock>
+        <p>
+          A session starts with the slug, name, and description of each skill. The Bot reads the instructions when a task
+          matches the description, so write the description as a reason to use the skill.
+        </p>
+        <p>
+          The folder can also have helper files, such as templates. The Bot can read them, but Orbit does not follow
+          symbolic links there.
+        </p>
+
+        <h2 id="edit-skills">Add or change a skill</h2>
+        <p>
+          Open <strong>Settings</strong>, then <strong>Skills</strong>. You can also edit the file yourself, or use{" "}
+          <code>agentctl</code>.
+        </p>
+        <CodeBlock>{`agentctl skill list
+agentctl skill save weekly-report ./SKILL.md
+agentctl skill remove weekly-report`}</CodeBlock>
+        <p>A Bot can write a skill too. Saving or deleting one needs your approval.</p>
+
+        <h2 id="limits">What a skill cannot do</h2>
         <ul>
-          <li>Memories belong to the daemon home on this computer.</li>
-          <li>Saving, changing, or deleting a memory is a gated action.</li>
+          <li>A skill cannot approve a call. Each write and each command in it still asks you.</li>
+          <li>A skill cannot give a Bot a tool that it does not already have.</li>
           <li>
-            <code>agentctl memory list</code> shows what is stored. You can remove a fact you no longer want.
+            A skill can still mislead a Bot. Read a skill from someone else before you save it, and never put a key in
+            one.
           </li>
         </ul>
 
-        <h2>What a skill is</h2>
+        <h2 id="routines">Use a skill in a routine</h2>
         <p>
-          A skill is a folder with a <code>SKILL.md</code> file and any supporting notes or scripts the workflow needs.
-          The Bot reads the skill when the task matches, then follows those instructions with the same tools and
-          approvals as any other turn.
+          Name the skill in the prompt of a routine, for example to write the weekly report every Friday. The run waits
+          when it needs your approval. You can find it in the <strong>Routines</strong> window.
         </p>
       </div>
-
-      <div className="mt-6">
-        <CodeBlock label="skills/weekly-review/SKILL.md">{`---
-name: weekly-review
-description: Summarize the workspace and list unfinished work.
----
-
-# Weekly review
-
-1. List files changed in the workspace this week.
-2. Read notes that mention blockers.
-3. Draft a short review. Do not write the file until the user allows it.
-4. Offer to save one memory if a new standing preference appeared.`}</CodeBlock>
-      </div>
-
-      <div className="prose-orbit mt-8">
-        <h2>Loading and reuse</h2>
-        <p>
-          Skills sit in the Orbit skills directory. A Bot can be pointed at a skill by name, or it can pick one when the
-          description matches the request. Because the skill is a file, you can review it, copy it to another machine,
-          or keep it in version control.
-        </p>
-
-        <h2>Boundaries</h2>
-        <ul>
-          <li>A skill cannot skip approvals. Instructions are not permission.</li>
-          <li>A skill cannot read outside the workspace unless a tool you approved can.</li>
-          <li>Treat a skill from someone else like any other program: read it before you enable it.</li>
-          <li>Secrets stay in the OS keychain. A skill should name a provider, never paste a key.</li>
-        </ul>
-
-        <h2>Routines and skills together</h2>
-        <p>
-          A routine can start a turn that loads a skill — for example, the weekly review every Friday. The run still
-          waits if the skill asks to write a file or run a command. History for that run stays in the Routines window.
-        </p>
-      </div>
-    </div>
+    </>
   );
 }

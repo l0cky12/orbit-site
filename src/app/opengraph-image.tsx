@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
+import { shareImage } from "@/lib/metadata";
 
-export const alt = "Orbit — local agents, native desktop, zero Docker";
-export const size = { width: 1200, height: 630 };
+export const alt = shareImage.alt;
+export const size = { width: shareImage.width, height: shareImage.height };
 export const contentType = "image/png";
 
 export default function OpenGraphImage() {
@@ -34,13 +35,13 @@ export default function OpenGraphImage() {
             <div style={{ width: 8, height: 8, borderRadius: 999, background: "#7dd3fc" }} />
           </div>
           <div style={{ fontSize: 28, letterSpacing: 4, textTransform: "uppercase", color: "#7dd3fc" }}>
-            Orbit v1.0
+            Orbit
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ fontSize: 72, lineHeight: 1.05, maxWidth: 900 }}>Your agents live on this machine.</div>
           <div style={{ fontSize: 28, color: "#9aa8b8", maxWidth: 860 }}>
-            Native Tauri shell · local agentd daemon · zero Docker
+            A Linux desktop app · a local agentd daemon · zero Docker
           </div>
         </div>
       </div>

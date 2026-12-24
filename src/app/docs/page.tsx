@@ -1,43 +1,43 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { DocsHeader } from "@/components/docs-header";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/docs",
   title: "Documentation",
-  description: "Install Orbit, learn the local daemon, write skills, and review the security boundaries.",
-};
+  description: "Install Orbit, learn how the local daemon works, write skills, and read the security limits.",
+});
 
 const cards = [
   {
     href: "/docs/install",
-    title: "Install & Quickstart",
-    body: "Linux .deb and AppImage, macOS, Windows, and iPhone IPA sideload.",
+    title: "Install and quickstart",
+    body: "Build the Arch package, see what is planned for v1.0, and start a first chat.",
   },
   {
     href: "/docs/architecture",
     title: "Architecture",
-    body: "How the Tauri shell, agentd, providers, memory, and companions fit together.",
+    body: "How the desktop app, agentd, and the model providers fit together.",
   },
   {
     href: "/docs/skills",
-    title: "Skills & memory",
-    body: "Reusable skills, durable memory, and how a Bot loads them.",
+    title: "Skills and memory",
+    body: "Write a skill, save a fact, and see how a Bot loads both.",
   },
   {
     href: "/docs/security",
     title: "Security",
-    body: "Loopback daemon, OS keychain storage, approvals, and sandbox limits.",
+    body: "The local daemon, stored keys, approvals, the command sandbox, and their limits.",
   },
 ];
 
 export default function DocsIndexPage() {
   return (
-    <div>
-      <p className="text-[12px] uppercase tracking-[0.2em] text-accent">Docs</p>
-      <h1 className="display mt-3 text-4xl tracking-tight">Orbit documentation</h1>
-      <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">
-        Orbit is a native desktop app for personal agents. The shell is the window. <code>agentd</code> is the process
-        that remembers, calls models, and waits for you.
-      </p>
+    <>
+      <DocsHeader eyebrow="Docs" title="Orbit documentation">
+        Orbit is a desktop app for AI Bots that run on your own Linux computer. The app is the window. The daemon,{" "}
+        <code>agentd</code>, stores conversations, calls the model, and waits for your approval.
+      </DocsHeader>
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
         {cards.map((card) => (
           <Link key={card.href} href={card.href} className="glass rounded-3xl p-6 transition hover:border-accent/40">
@@ -46,6 +46,6 @@ export default function DocsIndexPage() {
           </Link>
         ))}
       </div>
-    </div>
+    </>
   );
 }

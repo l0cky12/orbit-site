@@ -2,192 +2,174 @@
 
 import { useState } from "react";
 import { CodeBlock } from "@/components/code-block";
+import { site } from "@/lib/site";
 
 const platforms = [
-  { id: "linux-deb", label: "Linux .deb" },
-  { id: "linux-appimage", label: "Linux AppImage" },
-  { id: "macos", label: "macOS" },
-  { id: "windows", label: "Windows" },
-  { id: "ios", label: "iPhone .ipa" },
-] as const;
-
-type PlatformId = (typeof platforms)[number]["id"];
+  { id: "arch", label: "Arch Linux", status: "Works today", available: true, guide: <ArchPackage /> },
+  { id: "deb", label: "Debian and Ubuntu", status: "Planned for v1.0", guide: <DebianPackage /> },
+  { id: "appimage", label: "AppImage", status: "Planned for v1.0", guide: <AppImage /> },
+  { id: "macos-windows", label: "macOS and Windows", status: "Not planned for v1.0", guide: <MacOsAndWindows /> },
+  { id: "iphone", label: "iPhone", status: "In development", guide: <Iphone /> },
+];
 
 export function InstallGuide() {
-  const [platform, setPlatform] = useState<PlatformId>("linux-deb");
+  const [selectedId, setSelectedId] = useState(platforms[0].id);
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2">
-        {platforms.map((item) => (
+      <div role="group" aria-label="Platform" className="flex flex-wrap gap-2">
+        {platforms.map((platform) => (
           <button
-            key={item.id}
+            key={platform.id}
             type="button"
-            onClick={() => setPlatform(item.id)}
-            className={`rounded-full border px-3.5 py-1.5 text-sm transition ${
-              platform === item.id
-                ? "border-accent bg-accent text-accent-ink"
-                : "border-line bg-glass text-ink-soft hover:text-ink"
-            }`}
+            aria-pressed={platform.id === selectedId}
+            onClick={() => setSelectedId(platform.id)}
+            className="rounded-full border border-line bg-glass px-4 py-2 text-sm text-ink-soft transition hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-ink"
           >
-            {item.label}
+            {platform.label}
           </button>
         ))}
       </div>
 
-      <div className="mt-8 space-y-5">
-        {platform === "linux-deb" ? <LinuxDeb /> : null}
-        {platform === "linux-appimage" ? <LinuxAppImage /> : null}
-        {platform === "macos" ? <MacOs /> : null}
-        {platform === "windows" ? <Windows /> : null}
-        {platform === "ios" ? <Ios /> : null}
-      </div>
+      {platforms.map((platform) => (
+        <section key={platform.id} aria-label={platform.label} hidden={platform.id !== selectedId} className="mt-6">
+          <p
+            className={`w-fit rounded-full border px-3 py-1 text-xs font-medium ${
+              platform.available ? "border-ok/30 bg-ok/10 text-ok" : "border-accent-2/30 bg-accent-2/10 text-accent-2"
+            }`}
+          >
+            {platform.status}
+          </p>
+          <div className="mt-4 space-y-4">{platform.guide}</div>
+        </section>
+      ))}
     </div>
   );
 }
 
-function Step({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="glass rounded-3xl p-6">
-      <p className="text-[11px] uppercase tracking-[0.18em] text-accent">{n}</p>
-      <h3 className="mt-2 text-lg font-semibold text-ink">{title}</h3>
+    <div className="glass rounded-3xl p-5 sm:p-6">
+      <h3 className="text-lg font-medium text-ink">{title}</h3>
       <div className="mt-3 space-y-3 text-sm leading-7 text-ink-soft">{children}</div>
-    </section>
+    </div>
   );
 }
 
-function LinuxDeb() {
+function ArchPackage() {
   return (
     <>
-      <Step n="01" title="Download the Debian package">
+      <Card title="1. Get the build tools and the source">
+        <CodeBlock>{`sudo pacman -S --needed base-devel git
+git clone ${site.repo}.git
+cd grok-bot-clone/packaging/arch`}</CodeBlock>
+      </Card>
+      <Card title="2. Build and install the package">
         <p>
-          Grab <code>orbit_1.0.0_amd64.deb</code>, <code>SHA256SUMS</code>, and the signature from the v1.0 release.
-          Verify the signature, then check the file:
+          Run this as your normal user, not as root. The package is named <code>orbit-desktop</code>. It includes the
+          app, <code>agentd</code>, <code>agentctl</code>, and a copy of Node 24, and it installs bubblewrap.
         </p>
-        <CodeBlock>{`sha256sum --check --ignore-missing SHA256SUMS`}</CodeBlock>
-      </Step>
-      <Step n="02" title="Install with apt">
-        <p>The leading <code>./</code> tells apt this is a local file, so it can pull dependencies such as bubblewrap.</p>
-        <CodeBlock>{`sudo apt install ./orbit_1.0.0_amd64.deb
-bwrap --version`}</CodeBlock>
+        <CodeBlock>{`makepkg -si`}</CodeBlock>
+        <p>An AUR package is planned for v1.0. The one there now with a similar name is not from this project.</p>
+      </Card>
+      <Card title="Update or remove it">
+        <p>To update, quit Orbit from the tray icon, then build again in the same folder.</p>
+        <CodeBlock>{`git pull
+makepkg -Csif`}</CodeBlock>
         <p>
-          On Ubuntu 24.04, AppArmor may block bubblewrap until an administrator allows it. Orbit still opens; Bots cannot
-          run commands until that is fixed.
+          If you run <code>agentd</code> as a service, restart it with <code>systemctl --user restart agentd</code>.
         </p>
-      </Step>
-      <Step n="03" title="Open Orbit">
-        <p>
-          Launch Orbit from the application menu, or run <code>orbit</code>. The desktop shell starts <code>agentd</code>{" "}
-          if it is not already running.
-        </p>
-      </Step>
+        <p>To remove the package, quit Orbit first. Your data stays in your home folder.</p>
+        <CodeBlock>{`sudo pacman -R orbit-desktop`}</CodeBlock>
+      </Card>
     </>
   );
 }
 
-function LinuxAppImage() {
+function DebianPackage() {
   return (
     <>
-      <Step n="01" title="Download and verify">
+      <Card title="1. Wait for the release">
         <p>
-          Download the signed <code>Orbit-1.0.0-x86_64.AppImage</code>. Check it against the signed <code>SHA256SUMS</code>{" "}
-          file before you run it.
+          The package will be for Debian 13, Ubuntu 24.04, and later. It is not on the{" "}
+          <a href={site.releases} className="text-link">
+            release page
+          </a>{" "}
+          yet. When it is, download the <code>.deb</code> and <a href="#check-download" className="text-link">check it</a>.
         </p>
-      </Step>
-      <Step n="02" title="Install bubblewrap separately">
-        <p>An AppImage cannot install system packages. Without bubblewrap, chat still works, but command tools stay off.</p>
-        <CodeBlock>{`sudo apt install bubblewrap   # Debian / Ubuntu
-sudo pacman -S bubblewrap     # Arch`}</CodeBlock>
-      </Step>
-      <Step n="03" title="Make it executable and start it">
-        <CodeBlock>{`chmod +x Orbit-1.0.0-x86_64.AppImage
-./Orbit-1.0.0-x86_64.AppImage`}</CodeBlock>
+      </Card>
+      <Card title="2. Install it with apt">
         <p>
-          If FUSE is missing, start with <code>--appimage-extract-and-run</code>.
+          The leading <code>./</code> tells apt that this is a local file.
         </p>
-      </Step>
+        <CodeBlock>{`sudo apt install ./Orbit_*_amd64.deb`}</CodeBlock>
+        <p>
+          Ubuntu 24.04 blocks bubblewrap until an administrator allows it. Orbit still opens, but Bots cannot run
+          commands. The{" "}
+          <a href={`${site.troubleshooting}#bots-cannot-run-commands-on-ubuntu`} className="text-link">
+            troubleshooting guide
+          </a>{" "}
+          has the fix.
+        </p>
+      </Card>
+      <Card title="Remove it">
+        <CodeBlock>{`sudo apt remove orbit`}</CodeBlock>
+      </Card>
     </>
   );
 }
 
-function MacOs() {
+function AppImage() {
   return (
     <>
-      <Step n="01" title="Download the disk image">
+      <Card title="1. Install what an AppImage cannot include">
         <p>
-          Get <code>Orbit-1.0.0.dmg</code> for Apple Silicon or Intel, plus <code>SHA256SUMS</code>. Verify the checksum
-          before you open the image.
+          Install <code>ca-certificates</code>, <code>fuse3</code>, and <code>bubblewrap</code> with your package
+          manager. Orbit does not work without CA certificates. Without bubblewrap, Bots cannot run commands.
         </p>
-        <CodeBlock>{`shasum -a 256 --check SHA256SUMS`}</CodeBlock>
-      </Step>
-      <Step n="02" title="Install the app">
-        <p>Open the disk image and drag Orbit into Applications. The bundle includes the Tauri shell and the agentd daemon.</p>
-      </Step>
-      <Step n="03" title="First launch">
+      </Card>
+      <Card title="2. Wait for the release">
         <p>
-          If Gatekeeper asks, open System Settings → Privacy & Security and choose Open Anyway. Orbit stores provider keys
-          in the macOS Keychain, not in a project folder.
+          The signed AppImage will be for distributions with glibc 2.39 or later. It is not on the{" "}
+          <a href={site.releases} className="text-link">
+            release page
+          </a>{" "}
+          yet. When it is, download it and <a href="#check-download" className="text-link">check it</a>.
         </p>
-      </Step>
+      </Card>
+      <Card title="3. Start it">
+        <CodeBlock>{`chmod +x Orbit_*_amd64.AppImage
+./Orbit_*_amd64.AppImage`}</CodeBlock>
+        <p>
+          If your system has no FUSE, add <code>--appimage-extract-and-run</code>. The AppImage does not include{" "}
+          <code>agentctl</code> or the user service.
+        </p>
+      </Card>
     </>
   );
 }
 
-function Windows() {
+function MacOsAndWindows() {
   return (
-    <>
-      <Step n="01" title="Download the installer">
-        <p>
-          Get <code>Orbit-1.0.0-setup.exe</code> and verify it against the signed checksum list.
-        </p>
-        <CodeBlock>{`Get-FileHash .\\Orbit-1.0.0-setup.exe -Algorithm SHA256`}</CodeBlock>
-      </Step>
-      <Step n="02" title="Run setup">
-        <p>
-          If SmartScreen appears, confirm the publisher and continue. Setup installs the desktop shell, agentd, and a
-          Start menu shortcut. Keys go to Windows Credential Manager.
-        </p>
-      </Step>
-      <Step n="03" title="Start Orbit">
-        <p>
-          Open Orbit from the Start menu. The shell starts the local daemon on loopback. No Docker Desktop, WSL image, or
-          container runtime is required.
-        </p>
-      </Step>
-    </>
+    <Card title="Linux only for now">
+      <p>
+        Version {site.version} has no package for macOS or Windows. The daemon is untested on macOS, and the packages are
+        for 64-bit x86 Linux.
+      </p>
+    </Card>
   );
 }
 
-function Ios() {
+function Iphone() {
   return (
-    <>
-      <Step n="01" title="Download the unsigned IPA">
-        <p>
-          The iPhone companion ships as an unsigned <code>Orbit.ipa</code>. It is a companion, not a second daemon: chats,
-          approvals, and routines still run on the computer that hosts <code>agentd</code>.
-        </p>
-      </Step>
-      <Step n="02" title="Sideload with your Apple ID">
-        <p>
-          Use a sideload tool you already trust, such as Sideloadly or AltStore, on a Mac or Windows PC. Connect the
-          iPhone, trust the computer, and install <code>Orbit.ipa</code> with your Apple ID. A free Apple ID signature
-          typically lasts seven days and then needs a refresh.
-        </p>
-      </Step>
-      <Step n="03" title="Trust the developer and enable Developer Mode">
-        <p>
-          On the iPhone, open Settings → General → VPN & Device Management and trust the developer profile. If iOS asks
-          for Developer Mode, enable it and restart. Then open Orbit and pair with the desktop using the code shown in
-          Orbit → Settings → Companion.
-        </p>
-      </Step>
-      <Step n="04" title="Keep the daemon reachable on your network">
-        <p>
-          Pairing uses a short-lived code. After pairing, the phone talks to your machine over the local network or a
-          private tunnel you control. The daemon still binds to loopback on the host; the companion never becomes a public
-          server.
-        </p>
-      </Step>
-    </>
+    <Card title="Not ready to install">
+      <p>
+        An iPhone app is being written in{" "}
+        <a href={site.iphonePullRequest} className="text-link">
+          pull request 57
+        </a>
+        . It is not part of Orbit yet, and nobody has tested it on a real iPhone. The daemon will stay on your computer.
+      </p>
+    </Card>
   );
 }

@@ -3,6 +3,7 @@ import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeScript } from "@/components/theme-script";
+import { siteUrl } from "@/lib/metadata";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -22,7 +23,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://orbit-site.vercel.app"),
+  metadataBase: new URL(siteUrl),
   title: {
     default: site.title,
     template: `%s · ${site.name}`,
@@ -38,22 +39,6 @@ export const metadata: Metadata = {
     "skills",
     "routines",
   ],
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    siteName: site.name,
-    title: site.title,
-    description: site.description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: site.title,
-    description: site.description,
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -67,9 +52,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <ThemeScript />
       </head>
-      <body className="site-grid flex min-h-full flex-col bg-bg text-ink">
+      <body className="flex min-h-full flex-col bg-bg text-ink">
+        <a
+          href="#main"
+          className="glass-strong sr-only rounded-full text-sm font-medium focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:px-5 focus:py-3"
+        >
+          Skip to content
+        </a>
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main id="main" className="flex-1">{children}</main>
         <SiteFooter />
       </body>
     </html>

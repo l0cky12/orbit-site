@@ -1,14 +1,20 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+import { LinkButton } from "@/components/link-button";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-xl px-5 py-24 text-center">
-      <p className="text-[12px] uppercase tracking-[0.2em] text-accent">404</p>
-      <h1 className="display mt-3 text-4xl">This orbit is empty.</h1>
-      <p className="mt-4 text-ink-soft">The page is not part of the v1.0 site.</p>
-      <Link href="/" className="mt-8 inline-flex rounded-full bg-ink px-5 py-3 text-sm font-medium text-bg">
-        Back to Orbit
-      </Link>
+    <div className="mx-auto max-w-xl px-5 py-24 text-center sm:py-32">
+      <p className="eyebrow">404</p>
+      <h1 className="display mt-3 text-4xl tracking-tight sm:text-5xl">This orbit is empty.</h1>
+      <p className="mb-8 mt-5 text-lg text-ink-soft">There is no page at this address.</p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <LinkButton href="/">Back to Orbit</LinkButton>
+        <LinkButton href="/docs" variant="secondary">
+          Read the docs
+        </LinkButton>
+      </div>
     </div>
   );
 }

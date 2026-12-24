@@ -8,19 +8,20 @@ export function SiteFooter() {
         <div className="max-w-sm">
           <p className="display text-2xl">{site.name}</p>
           <p className="mt-3 text-sm leading-6 text-ink-soft">
-            A native desktop shell, a local daemon, and your models. Conversations stay on the machine that runs them.
+            A native desktop app, a local daemon, and the model you choose. Conversations are stored on your own
+            computer.
           </p>
         </div>
-        <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-ink-soft">
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-ink-soft">
           {nav.map((item) => (
-            <Link key={item.href} href={item.href} className="hover:text-ink">
+            <Link key={item.href} href={item.href} className="transition hover:text-ink">
               {item.label}
             </Link>
           ))}
-          <a href={site.repo} className="hover:text-ink">
-            Source
+          <a href={site.repo} className="transition hover:text-ink">
+            Source on GitHub
           </a>
-        </div>
+        </nav>
       </div>
     </footer>
   );

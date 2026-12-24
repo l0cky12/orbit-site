@@ -1,83 +1,105 @@
-import type { Metadata } from "next";
+import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
+import { DocsHeader } from "@/components/docs-header";
+import { pageMetadata } from "@/lib/metadata";
+import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/docs/architecture",
   title: "Architecture",
-  description: "How Orbit’s Tauri shell, local agentd daemon, providers, memory, skills, and companions work together.",
-};
+  description: "How the Orbit desktop app, the local agentd daemon, model providers, and tools fit together.",
+});
 
 export default function ArchitecturePage() {
   return (
-    <div>
-      <p className="text-[12px] uppercase tracking-[0.2em] text-accent">Concepts</p>
-      <h1 className="display mt-3 text-4xl tracking-tight">Architecture</h1>
-      <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">
-        Orbit splits the window from the worker. The native shell is a Tauri app. The worker is <code>agentd</code>, a
-        local daemon. Nothing in that path requires Docker.
-      </p>
+    <>
+      <DocsHeader eyebrow="Concepts" title="Architecture">
+        Orbit separates the window from the work. The window is a Tauri app. The work happens in <code>agentd</code>, a
+        daemon on the same computer.
+      </DocsHeader>
 
-      <div className="mt-8">
-        <CodeBlock label="Process layout">{`React interface
+      <div className="prose-orbit mt-10">
+        <CodeBlock label="How the parts connect">{`React interface
     │  Tauri commands and channels
-Native shell (windows, tray, shortcuts, keychain)
-    │  HTTP + server-sent events on 127.0.0.1
-agentd
-    ├── providers: API keys and CLI subscriptions
-    ├── tools: workspace files, sandboxed commands, MCP
-    ├── memory, skills, routines
-    └── SQLite: sessions, approvals, schedules`}</CodeBlock>
+Desktop app (windows, tray, shortcuts)      agentctl
+    │                                          │
+    └──── HTTP and events on 127.0.0.1 ────────┘
+                        │
+                     agentd
+                        ├── providers: API keys, Claude Code, Codex, Ollama
+                        ├── tools: workspace files, commands, MCP servers
+                        ├── memory, skills, routines
+                        └── SQLite: conversations, approvals, schedules`}</CodeBlock>
+
+        <h2 id="desktop-app">The desktop app</h2>
+        <p>
+          The app owns the windows, the tray icon, notifications, and the shortcuts. It uses an <code>agentd</code> that
+          is already running, or starts one and stops it when you quit. The app sends the daemon token with each request.
+          The page inside the window never gets it.
+        </p>
+        <p>
+          Each window has only the commands it needs. The Quick Chat window can send a message and answer an approval, but
+          it cannot change settings or delete a Bot.
+        </p>
+
+        <h2 id="agentd">The daemon</h2>
+        <p>
+          <code>agentd</code> is a normal process that runs as your user and listens on loopback. It stores conversations
+          in SQLite. After a crash it continues the open turns when it starts again, and it does not repeat a write or a
+          command that had already started.
+        </p>
+        <p>
+          File tools stay inside one workspace folder. Commands run in a sandbox. If the sandbox cannot start,{" "}
+          <code>agentd</code> does not offer <code>run_command</code>.
+        </p>
+
+        <h2 id="agentctl">The command line</h2>
+        <p>
+          <code>agentctl</code> uses the same HTTP API as the app. It can start a chat, answer an approval, and manage
+          memories, skills, and routines.
+        </p>
+        <CodeBlock>{`session=$(agentctl new)
+agentctl send "$session" 'What files are in the workspace?'
+agentctl approvals`}</CodeBlock>
+
+        <h2 id="providers">Model providers</h2>
+        <p>
+          <code>agentd</code> can call Anthropic, OpenAI, xAI, Gemini, OpenRouter, Ollama, and other servers with an
+          OpenAI-compatible API.
+        </p>
+        <p>
+          It can also use a Claude or ChatGPT subscription through the installed <code>claude</code> or{" "}
+          <code>codex</code> program. That program keeps its own login. <code>agentd</code> runs it with its own tools
+          turned off, so every tool call still goes through <code>agentd</code> and its approvals.
+        </p>
+
+        <h2 id="connectors">Connectors</h2>
+        <p>
+          A connector adds the tools of an MCP server. You add one in <strong>Settings</strong>, under{" "}
+          <strong>Connectors</strong>. There are presets for GitHub and Google Workspace.
+        </p>
+
+        <h2 id="routines">Routines</h2>
+        <p>
+          A routine sends a prompt on a cron schedule or an interval. Only one run of a routine is active at a time. If
+          the daemon was off for several runs, it starts only the latest one.
+        </p>
+        <CodeBlock>{`agentctl cron add '0 9 * * 5' 'Write the weekly report.'
+agentctl cron list`}</CodeBlock>
+
+        <h2 id="iphone">iPhone app</h2>
+        <p>
+          An iPhone app is in development in <a href={site.iphonePullRequest}>pull request 57</a>. It is not part of Orbit
+          yet.
+        </p>
+
+        <h2 id="no-docker">Why there is no Docker</h2>
+        <p>
+          Orbit has no container image and no virtual machine. It relies on your user account, the loopback address, file
+          permissions, the workspace folder, and the command sandbox. The <Link href="/docs/security">security page</Link>{" "}
+          lists what those do not cover.
+        </p>
       </div>
-
-      <div className="prose-orbit mt-8">
-        <h2>The desktop shell</h2>
-        <p>
-          The shell owns windows, the tray, notifications, and the global Quick Chat shortcut. It reads the daemon
-          endpoint and token from the Orbit home, then starts <code>agentd</code> if nothing healthy answers. The web
-          view never receives that token. Each window gets only the commands it needs: Quick Chat can send a message and
-          answer an approval, and it cannot rewrite settings.
-        </p>
-
-        <h2>The local daemon</h2>
-        <p>
-          <code>agentd</code> is a normal process. It listens on loopback, stores conversations in SQLite, and continues
-          an open turn after a crash without repeating a write that already started. <code>agentctl</code> is the
-          command-line client for the same API.
-        </p>
-        <p>
-          Tools that touch the workspace are confined to one folder. Commands run in a sandbox when the platform can
-          provide one. If the sandbox cannot start, the daemon withholds <code>run_command</code> instead of running it
-          unsandboxed.
-        </p>
-
-        <h2>Providers</h2>
-        <p>
-          A turn can use a hosted API or a local model. Supported services include Anthropic, OpenAI, xAI, Gemini,
-          OpenRouter, Ollama, and OpenAI-compatible servers. Claude Code and Codex subscriptions work through the
-          installed CLI: the program keeps its own login, Orbit runs it with its own tools turned off, and{" "}
-          <code>agentd</code> still applies approvals to every tool call.
-        </p>
-
-        <h2>Memory, skills, and routines</h2>
-        <p>
-          Durable memory is a fact store the daemon owns. A Bot proposes a memory; you approve it; later sessions can
-          recall it. Skills are reusable instruction packs on disk. Routines wake a Bot on cron or an interval, keep a
-          run history, and still stop for gated actions.
-        </p>
-
-        <h2>iPhone companion</h2>
-        <p>
-          The companion is a remote control for the same daemon. Pairing uses a short-lived code from the desktop. The
-          phone can read threads and answer approvals. It does not host models, store the keychain, or open a public
-          port on the computer.
-        </p>
-
-        <h2>Zero Docker</h2>
-        <p>
-          Orbit does not ship a container image as the runtime. Isolation comes from the OS user, loopback binding, file
-          permissions, the workspace boundary, and the command sandbox. That keeps install to a native package and a
-          first launch.
-        </p>
-      </div>
-    </div>
+    </>
   );
 }
